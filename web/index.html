@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>多串口固件升级工具</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 头部标题 -->
+        <header class="header">
+            <div class="logo">
+                <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                    <path d="M2 17l10 5 10-5"/>
+                    <path d="M2 12l10 5 10-5"/>
+                </svg>
+                <h1>固件升级工具</h1>
+            </div>
+            <p class="subtitle">多串口设备并行升级</p>
+        </header>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 上半部分：左右布局 -->
+            <div class="top-section">
+                <!-- 左侧：串口选择 -->
+                <section class="card ports-section">
+                    <div class="card-header">
+                        <h2>
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="2" y="3" width="20" height="14" rx="2"/>
+                                <path d="M8 21h8"/>
+                                <path d="M12 17v4"/>
+                            </svg>
+                            <span id="systemType">Linux</span> 选择串口设备
+                        </h2>
+                        <button id="refreshPorts" class="btn btn-secondary btn-sm" title="刷新串口列表">
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 12a9 9 0 11-2.636-6.364"/>
+                                <path d="M21 3v6h-6"/>
+                            </svg>
+                            刷新
+                        </button>
+                    </div>
+                    
+                    <div class="ports-controls">
+                        <label class="checkbox-wrapper select-all-wrapper">
+                            <input type="checkbox" id="selectAll">
+                            <span class="checkmark"></span>
+                            <span>全选</span>
+                        </label>
+                        <span id="selectedCount" class="selected-count">已选择 0 个设备</span>
+                    </div>
+
+                    <div id="portsContainer" class="ports-list">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            <span>正在扫描串口...</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 右侧：固件和配置 -->
+                <div class="right-panel">
+                    <!-- 串口配置 -->
+                    <section class="card config-section-compact">
+                        <div class="config-row">
+                            <label for="baudRate">波特率:</label>
+                            <input type="number" id="baudRate" value="2000000" min="9600" max="10000000" step="1">
+                        </div>
+                    </section>
+
+                    <!-- 固件选择 -->
+                    <section class="card firmware-section">
+                <div class="card-header">
+                    <h2>
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                            <path d="M14 2v6h6"/>
+                            <path d="M12 18v-6"/>
+                            <path d="M9 15l3-3 3 3"/>
+                        </svg>
+                        选择固件文件
+                    </h2>
+                </div>
+
+                <div class="file-upload-area" id="fileUploadArea">
+                    <input type="file" id="firmwareFile" accept=".bin,.hex,.fw" hidden>
+                    <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+                        <polyline points="17,8 12,3 7,8"/>
+                        <line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                    <p class="upload-text">点击或拖拽文件到此处</p>
+                    <p class="upload-hint">支持 .bin, .hex, .fw 格式</p>
+                </div>
+
+                <div id="fileInfo" class="file-info" hidden>
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                        <path d="M14 2v6h6"/>
+                    </svg>
+                    <div class="file-details">
+                        <span id="fileName" class="file-name">-</span>
+                        <span id="fileSize" class="file-size">-</span>
+                    </div>
+                    <button id="clearFile" class="btn-icon" title="清除文件">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18"/>
+                            <line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                    </button>
+                </div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- 升级控制区域 -->
+            <section class="card control-section">
+                <div class="control-buttons">
+                    <button id="queryStatus" class="btn btn-secondary btn-lg" disabled>
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/>
+                            <line x1="12" y1="17" x2="12.01" y2="17"/>
+                        </svg>
+                        状态查询
+                    </button>
+                    <button id="startUpgrade" class="btn btn-primary btn-lg" disabled>
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="5,3 19,12 5,21 5,3"/>
+                        </svg>
+                        开始升级
+                    </button>
+                </div>
+            </section>
+
+            <!-- 查询结果区域 -->
+            <section id="querySection" class="card query-section" hidden>
+                <div class="card-header">
+                    <h2>
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 11l3 3L22 4"/>
+                            <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+                        </svg>
+                        查询结果
+                    </h2>
+                </div>
+                <div id="queryList" class="query-list">
+                    <!-- 动态生成查询结果 -->
+                </div>
+            </section>
+
+            <!-- 升级状态区域 -->
+            <section id="statusSection" class="card status-section" hidden>
+                <div class="card-header">
+                    <h2>
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/>
+                        </svg>
+                        升级进度
+                    </h2>
+                    <span id="overallStatus" class="overall-status">进行中...</span>
+                </div>
+
+                <div id="statusList" class="status-list">
+                    <!-- 动态生成的状态项 -->
+                </div>
+            </section>
+        </main>
+
+        <!-- 页脚 -->
+        <footer class="footer">
+            <p>多串口固件升级工具 v1.0</p>
+        </footer>
+    </div>
+
+    <!-- 通知提示 -->
+    <div id="toast" class="toast" hidden>
+        <span id="toastMessage"></span>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>
+
+
