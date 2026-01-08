@@ -341,17 +341,13 @@ taskkill /PID <PID> /F
 5D 08 07 03 00 6A 00 00 00 00 D9
 ```
 
-## 许可证
-
-MIT License
-
 ## 常见问题（FAQ）
 
 **Q: 可以同时升级多少个设备？**
 A: 理论上无限制，每个设备独立 goroutine 处理，受系统资源限制。
 
 **Q: 支持的固件文件大小限制是多少？**
-A: 默认 32MB（可在代码中调整 `ParseMultipartForm` 参数）。
+A: 默认 128MB（可在代码中调整 `ParseMultipartForm` 参数）。
 
 **Q: 升级中断后能否续传？**
 A: 当前版本不支持断点续传，需要重新开始。

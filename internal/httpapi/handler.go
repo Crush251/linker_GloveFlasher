@@ -98,8 +98,8 @@ type UpgradeRequest struct {
 func (h *Handler) handleStartUpgrade(w http.ResponseWriter, r *http.Request) {
 	slog.Info("收到启动升级请求")
 
-	// 解析 multipart 表单，限制最大 32MB
-	if err := r.ParseMultipartForm(32 << 20); err != nil {
+	// 解析 multipart 表单，限制最大 128MB
+	if err := r.ParseMultipartForm(128 << 20); err != nil {
 		slog.Error("解析表单失败", "error", err)
 		h.jsonError(w, "解析表单失败: "+err.Error(), http.StatusBadRequest)
 		return
