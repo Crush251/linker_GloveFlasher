@@ -1,0 +1,39 @@
+# 编译产物
+*.dll
+*.so
+*.dylib
+*.tar.gz
+*.zip
+#脚本文件
+*.sh
+#文本文件
+*.docx
+# Go 测试文件
+*.test
+*.out
+
+
+# IDE / 编辑器
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# 依赖
+vendor/
+
+# 日志文件
+*.log
+
+# 临时文件
+tmp/
+temp/
+win/
+
+
+#二进制产物文件
+dist/
+config/
+
